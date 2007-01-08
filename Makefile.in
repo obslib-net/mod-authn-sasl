@@ -1,0 +1,10 @@
+APXS = @APXS@
+
+all:
+	$(APXS) -c *.c
+
+install: all
+	$(APXS) -c -i *.c
+
+clean:
+	@rm -rf *.la *.o *.slo *.lo .libs/
