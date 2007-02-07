@@ -1,6 +1,6 @@
 
 #
-#
+# AP_PROG_APXS
 #
 AC_DEFUN([AP_PROG_APXS],
 [
@@ -29,7 +29,7 @@ AC_DEFUN([AP_PROG_APXS],
 ])
 
 #
-#
+# AP_HTTPD_VERSION([VERSION_1[, VERSION_N]])
 #
 AC_DEFUN([AP_HTTPD_VERSION],
 [
@@ -39,9 +39,22 @@ AC_DEFUN([AP_HTTPD_VERSION],
 
 	if test "x$1" != "x"
 	then
-		AC_MSG_CHECKING([apache httpd version])
+		AC_MSG_CHECKING([for apache httpd version])
 		AC_MSG_RESULT([$ap_httpd_version])
-		if test "`echo $ap_httpd_version | grep -c "^$1"`" = "0"
+		for ap_param in m4_foreach_w([var], m4_quote($*), ['var' ])
+		do
+			ap_param_op="`echo $ap_param | sed -e 's/[[^!<>=]]*\([[!<>=]]*\).*/\1/'`"
+			ap_param_ver="`echo $ap_param | sed -e 's/[[^[:digit:]]]*\([[[:digit:].]]*[[[:digit:]]]\).*/\1/'`"
+			ap_param_ver_size="`echo $ap_param_ver | tr '.' ' ' | wc -w`"
+			ap_cmp_ver="`echo $ap_httpd_version | cut -d. -f1-$ap_param_ver_size`"
+
+			if expr $ap_cmp_ver ${ap_param_op:-'='} $ap_param_ver >/dev/null
+			then
+				ap_works="$ap_param"
+				break
+			fi
+		done
+		if test "x$ap_works" = "x"
 		then
 			AC_MSG_ERROR([apache version $1 is required])
 		fi
