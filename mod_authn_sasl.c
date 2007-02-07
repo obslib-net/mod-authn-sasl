@@ -49,6 +49,7 @@ typedef struct authn_sasl_cfg_t
 {
 	char *pwcheck_method;
 	char *appname;
+	char *realm;
 } authn_sasl_cfg;
 
 
@@ -107,6 +108,20 @@ set_appname(cmd_parms *cmd, void *mconfig, const char *arg1)
 }
 
 
+/* set_realm -
+ * Store the user defined user realm into the config.
+ */
+static const char *
+set_realm(cmd_parms *cmd, void *mconfig, const char *arg1)
+{
+	authn_sasl_cfg *cfg = (authn_sasl_cfg *) mconfig;
+
+	cfg->realm = apr_pstrdup(cmd->pool, arg1);
+
+	return NULL;
+}
+
+
 /* The config directives introduces by this module. */
 static const command_rec authn_sasl_cmds[] = {
 	AP_INIT_TAKE12("AuthSaslPwcheckMethod", set_pwcheck_method, NULL, OR_AUTHCFG,
@@ -114,6 +129,8 @@ static const command_rec authn_sasl_cmds[] = {
 	               "authentication. Valid values are 'auxprop' and 'saslauthd'."),
 	AP_INIT_TAKE1("AuthSaslAppname", set_appname, NULL, OR_AUTHCFG,
 	              "Set the application name to be used by libsasl during user authentication"),
+	AP_INIT_TAKE1("AuthSaslRealm", set_realm, NULL, OR_AUTHCFG,
+	              "Set the user realm to be used by libsasl during user authentication"),
 	{ NULL }
 };
 
@@ -155,7 +172,7 @@ check_password(request_rec *r, const char *user, const char *pass)
 		{ SASL_CB_LIST_END, NULL, NULL }
 	};
 
-	if (sasl_server_new(cfg->appname, NULL, NULL, NULL, NULL, cb, 0, &sasl_conn) != SASL_OK ||
+	if (sasl_server_new(cfg->appname, NULL, cfg->realm, NULL, NULL, cb, 0, &sasl_conn) != SASL_OK ||
 	    sasl_checkpass(sasl_conn, user, strlen(user), pass, strlen(pass)) != SASL_OK) {
 		ap_log_rerror(APLOG_MARK, APLOG_ERR, 0, r, "%s", sasl_errdetail(sasl_conn));
 		result = AUTH_DENIED;
