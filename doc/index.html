@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+	<title>mod_authn_sasl - Apache HTTP Server Authentication Module</title>
+	<link href="css/manual.css" rel="stylesheet" media="all" type="text/css" title="Main stylesheet" />
+	<link href="css/manual-loose-100pc.css" rel="alternate stylesheet" media="all" type="text/css" title="No Sidebar - Default font size" />
+	<link href="css/manual-print.css" rel="stylesheet" media="print" type="text/css" />
+	<link href="images/favicon.ico" rel="shortcut icon" />
+</head>
+
+<body>
+
+
+<div id="page-header">
+	<p class="menu">
+		<a href="http://sourceforge.net/projects/mod-authn-sasl/">Project Page</a> |
+		<a href="http://sourceforge.net/project/showfiles.php?group_id=185449">Downloads</a> |
+		<a href="http://httpd.apache.org/docs/2.2/">Apache HTTPD</a> |
+		<a href="http://asg.web.cmu.edu/sasl/sasl-library.html">Cyrus SASL</a> |
+		<a href="http://sourceforge.net">Sourceforge.net</a>
+	</p>
+	<p class="apache">Apache HTTP Server Version 2.2</p>
+	<img alt="Apache HTTPD logo feather" src="images/feather.png" />
+</div>
+
+
+<div id="path">
+	<a href="http://www.apache.org/">Apache</a> &gt;
+	<a href="http://httpd.apache.org/">HTTP Server</a> &gt;
+	<a href="http://httpd.apache.org/docs/">Documentation</a> &gt;
+	<a href="http://httpd.apache.org/docs/2.2/">Version 2.2</a> &gt;
+	<a href="http://httpd.apache.org/docs/2.2/mod/">Modules</a>
+</div>
+
+
+<div id="page-content">
+<div id="preamble">
+	<h1>Apache Module mod_authn_sasl</h1>
+
+	<div class="toplang">
+		<p>
+			<span>Available Languages: </span>
+			<a href="index.html" title="English">&nbsp;en&nbsp;</a>
+		</p>
+	</div>
+
+	<table class="module"><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/module-dict.html#Description">Description:</a></th>
+		<td>User authentication using Cyrus libsasl2 password verification service</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/module-dict.html#Status">Status:</a></th>
+		<td>External</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/module-dict.html#ModuleIdentifier">Module Identifier:</a></th>
+		<td>authn_sasl_module</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/module-dict.html#SourceFile">Source File:</a></th>
+		<td>mod_authn_sasl.c</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/module-dict.html#Compatibility">Compatibility:</a></th>
+		<td>Available in Apache 2.2 and later</td>
+	</tr></table>
+
+
+	<h3>Summary</h3>
+	<p>
+		This module provides the <code class="module"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html">mod_auth_basic</a></code>
+		authentication front-end a way to authenticate users by checking credentials via the
+		<a href="http://asg.web.cmu.edu/sasl/sasl-library.html">Cyrus SASL library</a>. This may be interesting for setups where other servers
+		(such as SMTP, IMAP or LDAP) already use SASL password verification services to authenticate users. The module is also useful to
+		authenticate users against system databases without the need to elevate Apache HTTPD's access rights to superuser priviledges. See
+		<code class="directive"><a href="#authsaslpwcheckmethod">AuthSaslPwcheckMethod</a></code> for more information about this topic.
+	</p>
+	<div class="note">
+		Note that on many systems access to the SASL database and <code>saslauthd</code> communication socket is restricted. You might have to
+		add Apache HTTPD to the system group <var>sasl</var> (or similar) in order to be able to use the password
+		verification services provided by the Cyrus SASL library.
+	</div>
+	<p>
+		When using <code class="module"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html">mod_auth_basic</a></code> this module is
+		invoked via the <code class="directive"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html#authbasicprovider">
+		AuthBasicProvider</a></code> with the <code>sasl</code> value. Using it with <code class="module">
+		<a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html">mod_auth_digest</a></code> is technically not possible.
+	</p>
+</div>
+
+
+<div id="quickview">
+	<h3 class="directives">Directives</h3>
+	<ul id="toc">
+		<li><img alt="arrow down" src="images/down.gif" /> <a href="#authsaslpwcheckmethod">AuthSaslPwcheckMethod</a></li>
+		<li><img alt="arrow down" src="images/down.gif" /> <a href="#authsaslappname">AuthSaslAppname</a></li>
+		<li><img alt="arrow down" src="images/down.gif" /> <a href="#authsaslrealm">AuthSaslRealm</a></li>
+	</ul>
+	<h3>See also</h3>
+	<ul class="seealso">
+		<li>
+		<code class="directive"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html#authbasicprovider">AuthBasicProvider</a></code>
+		</li>
+		<li><a href="http://mod-authn-sasl.sourceforge.net/sasl/index.html">libsasl2 documentation</a></li>
+	</ul>
+	<p class="centered"><a href="http://sourceforge.net/projects/mod-authn-sasl/">
+		<img src="http://sflogo.sourceforge.net/sflogo.php?group_id=185449&amp;type=2" width="125" height="37" border="0" alt="sf.net Logo" />
+	</a></p>
+</div>
+
+
+<div class="top">
+	<a href="#page-header"><img alt="top" src="images/up.gif" /></a>
+</div>
+<div class="directive-section">
+	<h2>
+		<a name="AuthSaslPwcheckMethod" id="AuthSaslPwcheckMethod">AuthSaslPwcheckMethod</a>
+		<a name="authsaslpwcheckmethod" id="authsaslpwcheckmethod">Directive</a>
+	</h2>
+	<table class="directive"><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Description">Description:</a></th>
+		<td>Sets the pwcheck_method used by libsasl2 for authentication.</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Syntax">Syntax:</a></th>
+		<td><code>AuthSaslPwcheckMethod <var>method [method2]</var></code></td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Context">Context:</a></th>
+		<td>directory, .htaccess</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Override">Override:</a></th>
+		<td>AuthConfig</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Status">Status:</a></th>
+		<td>Extension</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Module">Module:</a></th>
+		<td>mod_authn_sasl</td>
+	</tr></table>
+	<p>
+		The <code class="directive">AuthSaslPwcheckMethod</code> directive sets the pwcheck_method used by libsasl2 for authentication.
+		The module supports the two methods <var>saslauthd</var> and <var>auxprop</var>. If both of them are given as parameters
+		the second one is used if the user could not be authenticated by the first one.
+	</p>
+	<p>For example:</p>
+	<div class="example"><p><code>
+		AuthSaslPwcheckMethod saslauthd auxprop
+	</code></p></div>
+	<p>
+		will first try to authenticate using the <var>saslauthd</var> method and will try <var>auxprop</var> if the user could
+		not be authenticated using <var>saslauthd</var>. Generally using <var>auxprop</var> boils down to users being authenticated
+		using the SASL database whereas <var>saslauthd</var> defers authentication to the SASL authentication daemon,
+		which also ships with the libsasl2 distribution. The saslauth daemon has a number of modules of its own, which allow it to
+		do verification of passwords in a variety of ways, including PAM, LDAP, against a Kerberos database, and so on. Since saslauthd
+		runs with superuser priviledges, this is how you would, for example, want to authenticate users against the data contained
+		in /etc/shadow. See the documentation that comes with libsasl2 for more information about the methods
+		(<a href="http://mod-authn-sasl.sourceforge.net/sasl/index.html">local copy</a>).
+	</p>
+	<p>
+		If no <code class="directive">AuthSaslPwcheckMethod</code> directive is given, the authentication defaults to what
+		libsasl2 defaults to. At the time of writing this is the <var>auxprop</var> method.
+	</p>
+</div>
+
+
+<div class="top">
+	<a href="#page-header"><img alt="top" src="images/up.gif" /></a>
+</div>
+<div class="directive-section">
+	<h2>
+		<a name="AuthSaslAppname" id="AuthSaslAppname">AuthSaslAppname</a>
+		<a name="authsaslappname" id="authsaslappname">Directive</a>
+	</h2>
+	<table class="directive"><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Description">Description:</a></th>
+		<td>Sets the application name used by libsasl2 during authentication.</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Syntax">Syntax:</a></th>
+		<td><code>AuthSaslAppname <var>appname</var></code></td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Context">Context:</a></th>
+		<td>directory, .htaccess</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Override">Override:</a></th>
+		<td>AuthConfig</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Status">Status:</a></th>
+		<td>Extension</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Module">Module:</a></th>
+		<td>mod_authn_sasl</td>
+	</tr></table>
+	<p>
+		The <code class="directive">AuthSaslAppname</code> directive sets the application name to be used by libsasl2 during user authentication.
+		Depending on the <code class="directive">AuthSaslPwcheckMethod</code> used this name affects the way how authentication takes place.
+		For example, Cyrus SASL library uses the name to load application specific configuration from the file
+		<code>/usr/lib/sasl2/<var>appname</var>.conf</code>, if it exists. If <code>saslauthd</code> is used, doing password verification via PAM,
+		the application name is passed on to the PAM library. Thus PAM configuration is e.g. loaded from <code>/etc/pam.d/<var>appname</var></code>.
+	</p>
+	<p>For example:</p>
+	<div class="example"><p><code>
+		AuthSaslAppname webmail
+	</code></p></div>
+	<p>
+		will use <var>webmail</var> as an application name, leading to use of SASL configuration directives from the file
+		<code>/usr/lib/sasl2/webmail.conf</code> eventually and/or doing PAM authentication as specified in the file
+		<code>/etc/pam.d/webmail</code>.
+	</p>
+	<p>If no <code class="directive">AuthSaslAppname</code> directive is given, the default application name <var>http</var> is used.</p>
+</div>
+
+
+<div class="top">
+	<a href="#page-header"><img alt="top" src="images/up.gif" /></a>
+</div>
+<div class="directive-section">
+	<h2>
+		<a name="AuthSaslRealm" id="AuthSaslRealm">AuthSaslRealm</a>
+		<a name="authsaslrealm" id="authsaslrealm">Directive</a>
+	</h2>
+	<table class="directive"><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Description">Description:</a></th>
+		<td>Sets the user realm used by libsasl2 during authentication.</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Syntax">Syntax:</a></th>
+		<td><code>AuthSaslRealm <var>realm</var></code></td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Context">Context:</a></th>
+		<td>directory, .htaccess</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Override">Override:</a></th>
+		<td>AuthConfig</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Status">Status:</a></th>
+		<td>Extension</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Module">Module:</a></th>
+		<td>mod_authn_sasl</td>
+	</tr></table>
+	<p>
+		The <code class="directive">AuthSaslRealm</code> directive sets the user realm to be used by libsasl2 during authentication.
+		The Cyrus SASL library supports the concept of realms. A realm is an abstract set of users and certain mechanisms authenticate
+		users in a certain realm. Use this directive if you need to use a realm to be able to authenticate users.
+	</p>
+	<p>For example:</p>
+	<div class="example"><p><code>
+		AuthSaslRealm mit.edu
+	</code></p></div>
+	<p>
+		will use the realm <var>mit.edu</var> a user must be a member of to be able to authenticate successfully.
+	</p>
+</div>
+
+</div>
+
+
+<div class="bottomlang">
+	<p><span>Available Languages: </span><a href="index.html" title="English">&nbsp;en&nbsp;</a></p>
+</div>
+
+<div id="footer">
+	<p class="apache">
+		Copyright 2007 Heiko Hund.<br />
+		Licensed under the <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>.
+	</p>
+	<p class="menu">
+		<a href="http://sourceforge.net/projects/mod-authn-sasl/">Project Page</a> |
+		<a href="http://sourceforge.net/project/showfiles.php?group_id=185449">Downloads</a> |
+		<a href="http://httpd.apache.org/docs/2.2/">Apache HTTPD</a> |
+		<a href="http://asg.web.cmu.edu/sasl/sasl-library.html">Cyrus SASL</a> |
+		<a href="http://sourceforge.net">Sourceforge.net</a>
+	</p>
+</div>
+
+</body>
+
+</html>
