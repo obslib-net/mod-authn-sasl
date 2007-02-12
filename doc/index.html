@@ -69,7 +69,7 @@
 		authentication front-end a way to authenticate users by checking credentials via the
 		<a href="http://asg.web.cmu.edu/sasl/sasl-library.html">Cyrus SASL library</a>. This may be interesting for setups where other servers
 		(such as SMTP, IMAP or LDAP) already use SASL password verification services to authenticate users. The module is also useful to
-		authenticate users against system databases without the need to elevate Apache HTTPD's access rights to superuser priviledges. See
+		authenticate users against system databases without the need to elevate Apache HTTPD's access rights to superuser privileges. See
 		<code class="directive"><a href="#authsaslpwcheckmethod">AuthSaslPwcheckMethod</a></code> for more information about this topic.
 	</p>
 	<div class="note">
@@ -148,7 +148,7 @@
 		using the SASL database whereas <var>saslauthd</var> defers authentication to the SASL authentication daemon,
 		which also ships with the libsasl2 distribution. The saslauth daemon has a number of modules of its own, which allow it to
 		do verification of passwords in a variety of ways, including PAM, LDAP, against a Kerberos database, and so on. Since saslauthd
-		runs with superuser priviledges, this is how you would, for example, want to authenticate users against the data contained
+		runs with superuser privileges, this is how you would, for example, want to authenticate users against the data contained
 		in /etc/shadow. See the documentation that comes with libsasl2 for more information about the methods
 		(<a href="http://mod-authn-sasl.sourceforge.net/sasl/index.html">local copy</a>).
 	</p>
