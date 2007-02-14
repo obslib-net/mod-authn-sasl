@@ -2,7 +2,7 @@
 #
 # Macro:      AP_PROG_APXS
 # Author:     Heiko Hund <heiko@ist.eigentlich.net>
-# Revision:   $Rev Date$
+# Version:    $Revision$ $Date$
 # Parameters: none
 # Requires:   none
 # Output:     @APXS@ - path to apxs
@@ -43,7 +43,7 @@ AC_DEFUN([AP_PROG_APXS],
 #
 # Macro:      AP_HTTPD_VERSION
 # Author:     Heiko Hund <heiko@ist.eigentlich.net>
-# Revision:   $Rev Date$
+# Version:    $Revision$ $Date$
 # Parameters: [MATCH_1 [MATCH_2 [MATCH_n]]]
 # Requires:   AP_PROG_APXS
 # Output:     @HTTPD_VERSION@ - Apache HTTPD version
@@ -107,7 +107,7 @@ AC_DEFUN([AP_HTTPD_VERSION],
 #
 # Macro:      AP_APACHE_MODULE
 # Author:     Heiko Hund <heiko@ist.eigentlich.net>
-# Revision:   $Rev Date$
+# Version:    $Revision$ $Date$
 # Parameters: MATCH_1 [MATCH_2 [MATCH_n]]
 # Requires:   AP_HTTPD_VERSION
 # Output:     @AP_MOD_DIR@     - Apache HTTPD modules directory
