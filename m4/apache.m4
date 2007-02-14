@@ -1,6 +1,16 @@
 
 #
-# AP_PROG_APXS
+# Macro:      AP_PROG_APXS
+# Author:     Heiko Hund <heiko@ist.eigentlich.net>
+# Revision:   $Rev Date$
+# Parameters: none
+# Requires:   none
+# Output:     @APXS@ - path to apxs
+#
+# The AP_PROG_APXS macro looks for the apache extension tool (apxs or apxs2)
+# in $PATH. It's also possible to give autoconf the right path to apxs via
+# `APXS' environment variable or `--with-apxs' switch on the command line.
+# If no apxs can be found an error is displayed and configure stops.
 #
 AC_DEFUN([AP_PROG_APXS],
 [
@@ -28,8 +38,37 @@ AC_DEFUN([AP_PROG_APXS],
 	fi
 ])
 
+
+
 #
-# AP_HTTPD_VERSION([VERSION_1[, VERSION_N]])
+# Macro:      AP_HTTPD_VERSION
+# Author:     Heiko Hund <heiko@ist.eigentlich.net>
+# Revision:   $Rev Date$
+# Parameters: [MATCH_1 [MATCH_2 [MATCH_n]]]
+# Requires:   AP_PROG_APXS
+# Output:     @HTTPD_VERSION@ - Apache HTTPD version
+#
+# The AP_HTTPD_VERSION macro uses apxs to determine the path of the apache
+# httpd binary and invokes it with the `-v' command line switch. It extracts
+# the version string from the output and compares it to any given parameter.
+# You can optionally give one or more `MATCH' parameters to the macro to make
+# sure HTTPD has a certain required version. Parameters must be separated by
+# whitespace.
+#
+# The format for the parameters is: [COMPARATOR]VERSION
+# The `VERSION' part can be any Apache HTTPD version (sub)string to compare to.
+# The optional COMPARATOR' part can be one of:
+#    =  equal to (default if not given)
+#    >  greater than
+#    <  less than
+#   !=  not equal to
+#   >=  greater or equal
+#   <=  less or equal
+#
+# Thus, the strings `>1' and `>=2.0.0' both match HTTPD version 2.x.x and higher.
+# If parameters are given, one of them must match or a error message is
+# displayed and execution of configure is halted. It is sufficient that only
+# one of multiple parameters matches for the macro not to fail (logical OR).
 #
 AC_DEFUN([AP_HTTPD_VERSION],
 [
@@ -43,12 +82,12 @@ AC_DEFUN([AP_HTTPD_VERSION],
 		AC_MSG_RESULT([$ap_httpd_version])
 		for ap_param in m4_foreach_w([var], m4_quote($*), ['var' ])
 		do
-			ap_param_op="`echo $ap_param | sed -e 's/[[^!<>=]]*\([[!<>=]]*\).*/\1/'`"
+			ap_param_cmp="`echo $ap_param | sed -e 's/[[^!<>=]]*\([[!<>=]]*\).*/\1/'`"
 			ap_param_ver="`echo $ap_param | sed -e 's/[[^[:digit:]]]*\([[[:digit:].]]*[[[:digit:]]]\).*/\1/'`"
 			ap_param_ver_size="`echo $ap_param_ver | tr '.' ' ' | wc -w`"
 			ap_cmp_ver="`echo $ap_httpd_version | cut -d. -f1-$ap_param_ver_size`"
 
-			if expr $ap_cmp_ver ${ap_param_op:-'='} $ap_param_ver >/dev/null
+			if expr $ap_cmp_ver ${ap_param_cmp:-'='} $ap_param_ver >/dev/null
 			then
 				ap_works="$ap_param"
 				break
@@ -63,8 +102,38 @@ AC_DEFUN([AP_HTTPD_VERSION],
 	AC_SUBST([HTTPD_VERSION])
 ])
 
+
+
 #
-# AP_APACHE_MODULE([VERSION_1[, VERSION_N]])
+# Macro:      AP_APACHE_MODULE
+# Author:     Heiko Hund <heiko@ist.eigentlich.net>
+# Revision:   $Rev Date$
+# Parameters: MATCH_1 [MATCH_2 [MATCH_n]]
+# Requires:   AP_HTTPD_VERSION
+# Output:     @AP_MOD_DIR@     - Apache HTTPD modules directory
+#             @AP_MOD_CFLAGS@  - CFLAGS for module compilation
+#             @AP_MOD_LDFLAGS@ - LDFLAGS for linking modules
+#
+# The AP_APACHE_MODULE macro uses apxs to gather information needed to build
+# dynamically loadable modules for Apache HTTPD. It takes one or more `MATCH'
+# parameters that ensure the module is built for the Apache version the module
+# was made for. If multiple parameters are given, they must be separated by
+# whitespace.
+#
+# The format for the parameters is: [COMPARATOR]VERSION
+# The `VERSION' part can be any Apache HTTPD version (sub)string to compare to.
+# The optional COMPARATOR' part can be one of:
+#    =  equal to (default if not given)
+#    >  greater than
+#    <  less than
+#   !=  not equal to
+#   >=  greater or equal
+#   <=  less or equal
+#
+# Thus, the strings `>1' and `>=2.0.0' both match HTTPD version 2.x.x and higher.
+# One of the parameters must match or a error message is displayed and execution
+# of configure is halted. It is sufficient that only one of multiple parameters
+# matches for the macro not to fail (logical OR).
 #
 AC_DEFUN([AP_APACHE_MODULE],
 [
@@ -73,12 +142,12 @@ AC_DEFUN([AP_APACHE_MODULE],
 	AC_MSG_CHECKING([if module works with apache httpd version $ap_httpd_version])
 	for ap_param in m4_foreach_w([var], m4_quote($*), ['var' ])
 	do
-		ap_param_op="`echo $ap_param | sed -e 's/[[^!<>=]]*\([[!<>=]]*\).*/\1/'`"
+		ap_param_cmp="`echo $ap_param | sed -e 's/[[^!<>=]]*\([[!<>=]]*\).*/\1/'`"
 		ap_param_ver="`echo $ap_param | sed -e 's/[[^[:digit:]]]*\([[[:digit:].]]*[[[:digit:]]]\).*/\1/'`"
 		ap_param_ver_size="`echo $ap_param_ver | tr '.' ' ' | wc -w`"
 		ap_cmp_ver="`echo $ap_httpd_version | cut -d. -f1-$ap_param_ver_size`"
 
-		if expr $ap_cmp_ver ${ap_param_op:-'='} $ap_param_ver >/dev/null
+		if expr $ap_cmp_ver ${ap_param_cmp:-'='} $ap_param_ver >/dev/null
 		then
 			ap_mod_works="$ap_param"
 			break
