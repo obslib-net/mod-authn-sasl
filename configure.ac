@@ -3,6 +3,7 @@ AC_PREREQ([2.53])
 AC_INIT([mod_authn_sasl], [0.1], [heikoh@users.sf.net])
 AC_CONFIG_SRCDIR([mod_authn_sasl.c])
 AM_INIT_AUTOMAKE([foreign])
+AC_CONFIG_HEADERS([config.h])
 
 AC_DISABLE_STATIC
 
