@@ -34,7 +34,7 @@ AC_DEFUN([AP_PROG_APXS],
 	if test "x$APXS" = "x"
 	then
 		AC_MSG_ERROR([The apache extension tool (apxs) was not found in your PATH. You
-		              might want to specify the correct path using `--with-apxs'.])
+                  might want to specify the correct path using `--with-apxs'.])
 	fi
 ])
 
