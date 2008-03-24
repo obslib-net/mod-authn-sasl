@@ -12,8 +12,7 @@ AC_PROG_LIBTOOL
 
 AP_APACHE_MODULE([>=2.2])
 
-AC_CHECK_LIB([sasl2], [sasl_checkpass], , [AC_MSG_ERROR([libsasl2 is needed by this module])])
-AC_CHECK_HEADER([sasl/sasl.h], , [AC_MSG_ERROR([libsasl2 header files needed to compile this module])])
+AX_LIB_CHECKS([sasl2], [sasl_checkpass], [sasl/sasl.h])
 
 AC_CONFIG_FILES([Makefile doc/Makefile doc/css/Makefile doc/images/Makefile])
 AC_OUTPUT
