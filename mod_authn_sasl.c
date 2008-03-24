@@ -167,7 +167,7 @@ check_password(request_rec *r, const char *user, const char *pass)
 
 	authn_sasl_cfg *cfg = ap_get_module_config(r->per_dir_config, &authn_sasl_module);
 
-	const sasl_callback_t const cb[] = {
+	sasl_callback_t const cb[] = {
 		{ SASL_CB_GETOPT, authn_sasl_cb_getopt, (void *) cfg },
 		{ SASL_CB_LIST_END, NULL, NULL }
 	};
