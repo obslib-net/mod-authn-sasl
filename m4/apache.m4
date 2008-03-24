@@ -17,7 +17,7 @@ AC_DEFUN([AP_PROG_APXS],
 	AC_ARG_VAR([APXS], [path to apache extension tool (apxs)])
 	AC_ARG_WITH(
 		[apxs],
-		[AS_HELP_STRING([--with-apxs], [path to apache extension tool (apxs)])],
+		[AS_HELP_STRING([--with-apxs=FILE], [path to apache extension tool (apxs)])],
 		[
 			AC_MSG_CHECKING([for apxs])
 			if test ! -x "$withval"
@@ -74,7 +74,7 @@ AC_DEFUN([AP_HTTPD_VERSION],
 [
 	AC_REQUIRE([AP_PROG_APXS])
 	ap_httpd="`$APXS -q SBINDIR`/`$APXS -q TARGET`"
-	ap_httpd_version="`$ap_httpd -v | grep 'version' | sed -e 's!.*/\([0-9.]*\).*$!\1!'`"
+	ap_httpd_version="`$ap_httpd -v | grep 'version' | sed -e 's!.*/\([[[:digit:].]]*\).*$!\1!'`"
 
 	if test "x$1" != "x"
 	then
