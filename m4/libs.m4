@@ -1,0 +1,50 @@
+#
+# Macro:      AX_LIB_CHECKS
+# Author:     Heiko Hund <heiko@ist.eigentlich.net>
+# Version:    $Revision$ $Date$
+# Parameters: LIBRARY SYMBOL HEADER [EXTRA_LIBS]
+# Requires:   none
+# Output:     @<X>_LDFLAGS@  - additional library search path
+#             @<X>_INCLUDES@ - additional library headers search path
+#
+AC_DEFUN([AX_LIB_CHECKS],
+[dnl
+	_ldflags="$LDFLAGS"
+	_cppflags="$CPPFLAGS"
+
+	AC_ARG_WITH(m4_translit([$1], [_], [-])[-lib],
+		[AS_HELP_STRING([--with-]m4_translit([$1], [_], [-])[-lib=DIR],
+		                [search for $1 library in DIR])],
+		[dnl
+			if test -d $withval
+			then
+				LDFLAGS="-L$withval $LDFLAGS"
+				AC_SUBST(m4_translit([$1], [a-z-], [A-Z_])[_LDFLAGS], [-L$withval])
+			else
+				AC_MSG_ERROR([$withval: No such directory])
+			fi
+		]
+	)
+
+	AC_ARG_WITH(m4_translit([$1], [_], [-])[-includes],
+		[AS_HELP_STRING([--with-]m4_translit([$1], [_], [-])[-includes=DIR],
+		                [search for $1 library header files in DIR])],
+		[dnl
+			if test -d $withval
+			then
+				CPPFLAGS="-I$withval $CPPFLAGS"
+				AC_SUBST(m4_translit([$1], [a-z-], [A-Z_])[_INCLUDES], [-I$withval])
+			else
+				AC_MSG_ERROR([$withval: No such directory])
+			fi
+		]
+	)
+
+	AC_CHECK_LIB([$1], [$2], , [AC_MSG_ERROR([$1 library could not be found. You might want to
+                  specify a search path using `--with-]m4_translit([$1], [_], [-])[-lib'.])], [$4])
+	AC_CHECK_HEADER([$3], , [AC_MSG_ERROR([$1 library headers could not be found. You might want to
+	          specify a search path using `--with-]m4_translit([$1], [_], [-])[-includes'.])])
+
+	CPPFLAGS="$_cppflags"
+	LDFLAGS="$_ldflags"
+])
