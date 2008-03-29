@@ -1,0 +1,10 @@
+mod_authn_sasl-1.0.1  Heiko Hund  <heikoh@users.sf.net>
+
+	* mod_authn_sasl.c: fixed use of double `const'
+	* m4/apache.m4: fixed optimistic matching for apache version
+	  reported by Oliver Crow
+	* m4/libs.m4: added generic lib checking macro with support for
+	  non standard lib and include directories
+	* configure.ac: using new AX_LIB_CHECKS macro for libsasl2,
+	  using C99 compiler mode if available
+
