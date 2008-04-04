@@ -1,3 +1,17 @@
+mod_authn_sasl-1.0.2  Heiko Hund  <heikoh@users.sf.net>
+
+	* m4/apache.m4: rewrote httpd version matching code, renamed
+	  macro AP_APACHE_MODULE to AP_HTTPD_MODULE, added new macro
+	  AP_LIB_APR, added check if httpd supports loadable modules,
+	  moved some of AP_MOD_CFLAGS into AP_MOD_CPPFLAGS, generally
+	  changd macro to behave more like apxs(8)
+	* m4/libs.m4: defining <lib>_LIBS instead of global LIBS now,
+	  <lib>_INCLUDES renamed to <lib>_CPPFLAGS, now also defineing
+	  HAVE_LIB<lib>, added --with-<LIB> option to configure
+	* Makefile.am: adjustments for macro changes
+	* doc/index.html: added sample .htaccess
+	* configure.ac: using new module name AP_HTTPD_MODULE
+
 mod_authn_sasl-1.0.1  Heiko Hund  <heikoh@users.sf.net>
 
 	* mod_authn_sasl.c: fixed use of double `const'
