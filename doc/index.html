@@ -65,23 +65,13 @@
 
 	<h3>Summary</h3>
 	<p>
-		This module provides the <code class="module"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html">mod_auth_basic</a></code>
-		authentication front-end a way to authenticate users by checking credentials via the
-		<a href="http://asg.web.cmu.edu/sasl/sasl-library.html">Cyrus SASL library</a>. This may be interesting for setups where other servers
-		(such as SMTP, IMAP or LDAP) already use SASL password verification services to authenticate users. The module is also useful to
-		authenticate users against system databases without the need to elevate Apache HTTPD's access rights to superuser privileges. See
-		<code class="directive"><a href="#authsaslpwcheckmethod">AuthSaslPwcheckMethod</a></code> for more information about this topic.
+		This module provides the <code class="module"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html">mod_auth_basic</a></code> authentication front-end a way to authenticate users by checking credentials via the <a href="http://asg.web.cmu.edu/sasl/sasl-library.html">Cyrus SASL library</a>. This may be interesting for setups where other daemons (e.g. for SMTP, IMAP or LDAP) already running at a machine use SASL to authenticate users. The module is also useful to authenticate users against databases that use shadow passwords. You do not need to elevate Apache HTTPD's access rights to superuser privileges. See <code class="directive"><a href="#authsaslpwcheckmethod">AuthSaslPwcheckMethod</a></code> for more information about this topic.
 	</p>
 	<div class="note">
-		Note that on many systems access to the SASL database and <code>saslauthd</code> communication socket is restricted. You might have to
-		add Apache HTTPD to the system group <var>sasl</var> (or similar) in order to be able to use the password
-		verification services provided by the Cyrus SASL library.
+		Note that on many systems access to the SASL database and <code>saslauthd</code> communication socket is restricted. You might have to add Apache HTTPD to the a certain system group (like <var>sasl</var> or similar) in order to be able to use the password verification services provided by the Cyrus SASL library.
 	</div>
 	<p>
-		When using <code class="module"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html">mod_auth_basic</a></code> this module is
-		invoked via the <code class="directive"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html#authbasicprovider">
-		AuthBasicProvider</a></code> with the <code>sasl</code> value. Using it with <code class="module">
-		<a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html">mod_auth_digest</a></code> is technically not possible.
+		When using <code class="module"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html">mod_auth_basic</a></code> this module is invoked with the directive <code class="directive"><a  href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html#authbasicprovider">AuthBasicProvider</a></code> and a value of <code>sasl</code>. Using it with <code class="module"><a href="http://httpd.apache.org/docs/2.2/mod/mod_auth_basic.html">mod_auth_digest</a></code> is unfortunately not possible for conceptual technical reasons.
 	</p>
 </div>
 
@@ -92,6 +82,10 @@
 		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslpwcheckmethod">AuthSaslPwcheckMethod</a></li>
 		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslappname">AuthSaslAppname</a></li>
 		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslrealm">AuthSaslRealm</a></li>
+	</ul>
+	<h3>Example Configurations</h3>
+	<ul id="toc">
+		<li><img alt="arrow down" src="images/down.png" /> <a href="#example_htaccess">.htaccess</a></li>
 	</ul>
 	<h3>See also</h3>
 	<ul class="seealso">
@@ -211,40 +205,20 @@
 </div>
 <div class="directive-section">
 	<h2>
-		<a name="AuthSaslRealm" id="AuthSaslRealm">AuthSaslRealm</a>
-		<a name="authsaslrealm" id="authsaslrealm">Directive</a>
+		<a name="ExampleConfiguration" id="ExampleConfiguration">Example Configuration</a>
+		<a name="example_htaccess" id="example_htaccess">.htaccess</a>
 	</h2>
-	<table class="directive"><tr>
-		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Description">Description:</a></th>
-		<td>Sets the user realm used by libsasl2 during authentication.</td>
-	</tr><tr>
-		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Syntax">Syntax:</a></th>
-		<td><code>AuthSaslRealm <var>realm</var></code></td>
-	</tr><tr>
-		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Context">Context:</a></th>
-		<td>directory, .htaccess</td>
-	</tr><tr>
-		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Override">Override:</a></th>
-		<td>AuthConfig</td>
-	</tr><tr>
-		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Status">Status:</a></th>
-		<td>Extension</td>
-	</tr><tr>
-		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Module">Module:</a></th>
-		<td>mod_authn_sasl</td>
-	</tr></table>
 	<p>
-		The <code class="directive">AuthSaslRealm</code> directive sets the user realm to be used by libsasl2 during authentication.
-		The Cyrus SASL library supports the concept of realms. A realm is an abstract set of users and certain mechanisms authenticate
-		users in a certain realm. Use this directive if you need to use a realm to be able to authenticate users.
+		This .htaccess file will let Apache HTTPD grant access only to users wo can be authenticated against saslauthd:
 	</p>
-	<p>For example:</p>
 	<div class="example"><p><code>
-		AuthSaslRealm mit.edu
+		AuthType Basic<br/>
+		AuthName "private area"<br/>
+		AuthBasicProvider sasl<br/>
+		AuthBasicAuthoritative On<br/>
+		AuthSaslPwcheckMethod saslauthd<br/>
+		Require valid-user<br/>
 	</code></p></div>
-	<p>
-		will use the realm <var>mit.edu</var> a user must be a member of to be able to authenticate successfully.
-	</p>
 </div>
 
 </div>
@@ -256,7 +230,7 @@
 
 <div id="footer">
 	<p class="apache">
-		Copyright 2007 Heiko Hund.<br />
+		Copyright 2008 Heiko Hund.<br />
 		Licensed under the <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>.
 	</p>
 	<p class="menu">
