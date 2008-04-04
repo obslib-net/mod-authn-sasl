@@ -1,6 +1,6 @@
 AC_PREREQ([2.53])
 
-AC_INIT([mod_authn_sasl], [1.0.1], [heikoh@users.sf.net])
+AC_INIT([mod_authn_sasl], [1.0.2], [heikoh@users.sf.net])
 AC_CONFIG_SRCDIR([mod_authn_sasl.c])
 AM_INIT_AUTOMAKE([foreign])
 AC_CONFIG_HEADERS([config.h])
