@@ -80,7 +80,7 @@
 	<h3 class="directives">Directives</h3>
 	<ul id="toc">
 		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslpwcheckmethod">AuthSaslPwcheckMethod</a></li>
-		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslappname">AuthSaslAppname</a></li>
+		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslservicename">AuthSaslServiceName</a></li>
 		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslrealm">AuthSaslRealm</a></li>
 	</ul>
 	<h3>Example Configurations</h3>
@@ -158,15 +158,15 @@
 </div>
 <div class="directive-section">
 	<h2>
-		<a name="AuthSaslAppname" id="AuthSaslAppname">AuthSaslAppname</a>
-		<a name="authsaslappname" id="authsaslappname">Directive</a>
+		<a name="AuthSaslServiceName" id="AuthSaslServiceName">AuthSaslServiceName</a>
+		<a name="authsaslservicename" id="authsaslservicename">Directive</a>
 	</h2>
 	<table class="directive"><tr>
 		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Description">Description:</a></th>
-		<td>Sets the application name used by libsasl2 during authentication.</td>
+		<td>Sets the service name used by libsasl2 during authentication.</td>
 	</tr><tr>
 		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Syntax">Syntax:</a></th>
-		<td><code>AuthSaslAppname <var>appname</var></code></td>
+		<td><code>AuthSaslServiceName <var>name</var></code></td>
 	</tr><tr>
 		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Context">Context:</a></th>
 		<td>directory, .htaccess</td>
@@ -181,22 +181,27 @@
 		<td>mod_authn_sasl</td>
 	</tr></table>
 	<p>
-		The <code class="directive">AuthSaslAppname</code> directive sets the application name to be used by libsasl2 during user authentication.
+		The <code class="directive">AuthSaslServiceName</code> directive sets the service name to be used by libsasl2 during user authentication.
 		Depending on the <code class="directive">AuthSaslPwcheckMethod</code> used this name affects the way how authentication takes place.
-		For example, Cyrus SASL library uses the name to load application specific configuration from the file
-		<code>/usr/lib/sasl2/<var>appname</var>.conf</code>, if it exists. If <code>saslauthd</code> is used, doing password verification via PAM,
-		the application name is passed on to the PAM library. Thus PAM configuration is e.g. loaded from <code>/etc/pam.d/<var>appname</var></code>.
+		For example, if <code>saslauthd</code> is used and it is doing password verification via the <code>pam</code> mechanism, the service name
+		is passed on to the PAM library. Thus PAM configuration is loaded from <code>/etc/pam.d/<var>name</var></code>. The value of this directive
+		is unused if you use <code>sasldb</code> on the other hand. Consult the documentation for the mechanism of you choice to see if the SASL
+		service name is used for plaintext username/password authentication.
 	</p>
 	<p>For example:</p>
 	<div class="example"><p><code>
-		AuthSaslAppname webmail
+		AuthSaslServiceName webmail
 	</code></p></div>
 	<p>
-		will use <var>webmail</var> as an application name, leading to use of SASL configuration directives from the file
-		<code>/usr/lib/sasl2/webmail.conf</code> eventually and/or doing PAM authentication as specified in the file
-		<code>/etc/pam.d/webmail</code>.
+		will use <var>webmail</var> as a service name, doing PAM authentication as specified in the file <code>/etc/pam.d/webmail</code> if you
+		use <code>saslauthd</code> with the <code>pam</code> mechanism.
 	</p>
-	<p>If no <code class="directive">AuthSaslAppname</code> directive is given, the default application name <var>http</var> is used.</p>
+	<p>If no <code class="directive">AuthSaslServiceName</code> directive is given, the default service name <var>http</var> is used.</p>
+	<p>
+		This directive was know as <code class="directive">AuthSaslAppname</code> up to version 1.0.2 of this module, but that name is now
+		deprecated in favor of this one. Support for the old name may be removed from future version without further notice, so please update
+		your configuration.
+	</p>
 </div>
 
 

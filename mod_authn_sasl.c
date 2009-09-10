@@ -1,5 +1,5 @@
 /*
- * Copyright 2007  Heiko Hund <heikoh@users.sf.net>
+ * Copyright 2009  Heiko Hund <heikoh@users.sf.net>
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,28 +41,28 @@
 /* Forward declaration of the module struct. */
 module AP_MODULE_DECLARE_DATA authn_sasl_module;
 
-/* Default appname for use with libsasl. */
-static char *default_appname = "http";
+/* Default service name for use with libsasl. */
+static char *default_service_name = "http";
 
 /* The per-directory module config. */
 typedef struct authn_sasl_cfg_t
 {
 	char *pwcheck_method;
-	char *appname;
+	char *service;
 	char *realm;
 } authn_sasl_cfg;
 
 
 /* authn_sasl_create_dir_config -
  * Create a default per-directory configuration. Set the default
- * app name and no "pwcheck_method" so libsasl2 uses it's own.
+ * service name and no "pwcheck_method" so libsasl2 uses it's own.
  */
 static void *
 authn_sasl_create_dir_config(apr_pool_t *p, char *dirspec)
 {
 	authn_sasl_cfg *cfg = (authn_sasl_cfg *) apr_pcalloc(p, sizeof(authn_sasl_cfg));
 
-	cfg->appname = default_appname;
+	cfg->service = default_service_name;
 
 	return (void *) cfg;
 }
@@ -94,15 +94,15 @@ set_pwcheck_method(cmd_parms *cmd, void *mconfig, const char *arg1, const char *
 }
 
 
-/* set_appname -
- * Store the user defined application name into the config.
+/* set_service -
+ * Store the user defined service name into the config.
  */
 static const char *
-set_appname(cmd_parms *cmd, void *mconfig, const char *arg1)
+set_service(cmd_parms *cmd, void *mconfig, const char *arg1)
 {
 	authn_sasl_cfg *cfg = (authn_sasl_cfg *) mconfig;
 
-	cfg->appname = apr_pstrdup(cmd->pool, arg1);
+	cfg->service = apr_pstrdup(cmd->pool, arg1);
 
 	return NULL;
 }
@@ -127,8 +127,10 @@ static const command_rec authn_sasl_cmds[] = {
 	AP_INIT_TAKE12("AuthSaslPwcheckMethod", set_pwcheck_method, NULL, OR_AUTHCFG,
 	               "Set this to override libsasl's default 'pwcheck_method' used for "
 	               "authentication. Valid values are 'auxprop' and 'saslauthd'."),
-	AP_INIT_TAKE1("AuthSaslAppname", set_appname, NULL, OR_AUTHCFG,
-	              "Set the application name to be used by libsasl during user authentication"),
+	AP_INIT_TAKE1("AuthSaslServiceName", set_service, NULL, OR_AUTHCFG,
+	              "Set the service name to be used by libsasl during user authentication"),
+	AP_INIT_TAKE1("AuthSaslAppname", set_service, NULL, OR_AUTHCFG,
+	              "(DEPRECATED) Same semantics as AuthSaslServiceName, use that instead"),
 	AP_INIT_TAKE1("AuthSaslRealm", set_realm, NULL, OR_AUTHCFG,
 	              "Set the user realm to be used by libsasl during user authentication"),
 	{ NULL }
@@ -172,7 +174,7 @@ check_password(request_rec *r, const char *user, const char *pass)
 		{ SASL_CB_LIST_END, NULL, NULL }
 	};
 
-	if (sasl_server_new(cfg->appname, NULL, cfg->realm, NULL, NULL, cb, 0, &sasl_conn) != SASL_OK ||
+	if (sasl_server_new(cfg->service, NULL, cfg->realm, NULL, NULL, cb, 0, &sasl_conn) != SASL_OK ||
 	    sasl_checkpass(sasl_conn, user, strlen(user), pass, strlen(pass)) != SASL_OK) {
 		ap_log_rerror(APLOG_MARK, APLOG_ERR, 0, r, "%s", sasl_errdetail(sasl_conn));
 		result = AUTH_DENIED;
