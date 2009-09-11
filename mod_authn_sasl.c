@@ -57,13 +57,12 @@ static const char *default_auxprop_plugin = "sasldb";
 static const char *default_service_name = "http";
 
 /* The per-directory module config. */
-typedef struct authn_sasl_cfg_t
-{
+typedef struct {
 	const char *pwcheck_method;
 	const char *sasldb_path;
 	const char *service;
 	const char *realm;
-} authn_sasl_cfg;
+} authn_sasl_cfg_t;
 
 
 /* authn_sasl_create_dir_config -
@@ -73,7 +72,7 @@ typedef struct authn_sasl_cfg_t
 static void *
 authn_sasl_create_dir_config(apr_pool_t *p, char *dirspec)
 {
-	authn_sasl_cfg *cfg = (authn_sasl_cfg *) apr_pcalloc(p, sizeof(authn_sasl_cfg));
+	authn_sasl_cfg_t *cfg = apr_pcalloc(p, sizeof(*cfg));
 
 	cfg->service = default_service_name;
 	cfg->pwcheck_method = default_pwcheck_method;
@@ -88,7 +87,7 @@ authn_sasl_create_dir_config(apr_pool_t *p, char *dirspec)
 static const char *
 set_pwcheck_method(cmd_parms *cmd, void *mconfig, const char *arg1, const char *arg2)
 {
-	authn_sasl_cfg *cfg = (authn_sasl_cfg *) mconfig;
+	authn_sasl_cfg_t *cfg = mconfig;
 	const char *method_1 = NULL, *method_2 = NULL;
 	int i;
 
@@ -128,10 +127,8 @@ set_pwcheck_method(cmd_parms *cmd, void *mconfig, const char *arg1, const char *
 static const char *
 set_service(cmd_parms *cmd, void *mconfig, const char *arg1)
 {
-	authn_sasl_cfg *cfg = (authn_sasl_cfg *) mconfig;
-
+	authn_sasl_cfg_t *cfg = mconfig;
 	cfg->service = apr_pstrdup(cmd->pool, arg1);
-
 	return NULL;
 }
 
@@ -142,10 +139,8 @@ set_service(cmd_parms *cmd, void *mconfig, const char *arg1)
 static const char *
 set_realm(cmd_parms *cmd, void *mconfig, const char *arg1)
 {
-	authn_sasl_cfg *cfg = (authn_sasl_cfg *) mconfig;
-
+	authn_sasl_cfg_t *cfg = mconfig;
 	cfg->realm = apr_pstrdup(cmd->pool, arg1);
-
 	return NULL;
 }
 
@@ -156,10 +151,8 @@ set_realm(cmd_parms *cmd, void *mconfig, const char *arg1)
 static const char *
 set_sasldb_path(cmd_parms *cmd, void *mconfig, const char *arg1)
 {
-	authn_sasl_cfg *cfg = (authn_sasl_cfg *) mconfig;
-
+	authn_sasl_cfg_t *cfg = mconfig;
 	cfg->sasldb_path = apr_pstrdup(cmd->pool, arg1);
-
 	return NULL;
 }
 
@@ -177,7 +170,7 @@ static const command_rec authn_sasl_cmds[] = {
 	              "Set the user realm to be used by libsasl during user authentication"),
 	AP_INIT_TAKE1("AuthSaslDbPath", set_sasldb_path, NULL, OR_AUTHCFG,
 	              "Set the path to the sasldb file to use with pwcheck_method sasldb"),
-	{ NULL }
+	{ NULL, { NULL }, NULL, 0, 0, NULL }
 };
 
 
@@ -189,7 +182,7 @@ static const command_rec authn_sasl_cmds[] = {
 static int
 authn_sasl_cb_getopt(void *mconfig, const char *pname, const char *opt, const char **res, unsigned *len)
 {
-	authn_sasl_cfg *cfg = (authn_sasl_cfg *) mconfig;
+	authn_sasl_cfg_t *cfg = mconfig;
 
 	if (cfg->pwcheck_method && apr_strnatcmp(opt, "pwcheck_method") == 0) {
 		*res = cfg->pwcheck_method;
@@ -219,7 +212,7 @@ check_password(request_rec *r, const char *user, const char *pass)
 	sasl_conn_t *sasl_conn;
 	authn_status result = AUTH_GRANTED;
 
-	authn_sasl_cfg *cfg = ap_get_module_config(r->per_dir_config, &authn_sasl_module);
+	authn_sasl_cfg_t *cfg = ap_get_module_config(r->per_dir_config, &authn_sasl_module);
 
 	sasl_callback_t const cb[] = {
 		{ SASL_CB_GETOPT, authn_sasl_cb_getopt, (void *) cfg },
@@ -265,7 +258,7 @@ static void
 authn_sasl_register_hooks(apr_pool_t *p)
 {
 	static const authn_provider authn_sasl_provider = {
-		check_password
+		check_password, NULL
 	};
 
 	ap_register_provider(p, AUTHN_PROVIDER_GROUP, "sasl", "0", &authn_sasl_provider);
