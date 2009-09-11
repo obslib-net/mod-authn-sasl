@@ -259,6 +259,48 @@
 </div>
 <div class="directive-section">
 	<h2>
+		<a name="AuthSaslRealm" id="AuthSaslRealm">AuthSaslRealm</a>
+		<a name="authsaslrealm" id="authsaslrealm">Directive</a>
+	</h2>
+	<table class="directive"><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Description">Description:</a></th>
+		<td>Sets the user realm used by libsasl2 during authentication.</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Syntax">Syntax:</a></th>
+		<td><code>AuthSaslRealm <var>realm</var></code></td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Context">Context:</a></th>
+		<td>directory, .htaccess</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Override">Override:</a></th>
+		<td>AuthConfig</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Status">Status:</a></th>
+		<td>Extension</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Module">Module:</a></th>
+		<td>mod_authn_sasl</td>
+	</tr></table>
+	<p>
+		The <code class="directive">AuthSaslRealm</code> directive sets the user realm to be used by libsasl2 during authentication.
+		The Cyrus SASL library supports the concept of realms. A realm is an abstract set of users and certain mechanisms authenticate
+		users in a certain realm. Use this directive if you need to use a realm to be able to authenticate users.
+	</p>
+	<p>For example:</p>
+	<div class="example"><p><code>
+		AuthSaslRealm mit.edu
+	</code></p></div>
+	<p>
+		will use the realm <var>mit.edu</var> a user must be a member of to be able to authenticate successfully.
+	</p>
+</div>
+
+
+<div class="top">
+	<a href="#page-header"><img alt="top" src="images/up.png" /></a>
+</div>
+<div class="directive-section">
+	<h2>
 		<a name="ExampleConfiguration" id="ExampleConfiguration">Example Configuration</a>
 		<a name="example_htaccess" id="example_htaccess">.htaccess</a>
 	</h2>
