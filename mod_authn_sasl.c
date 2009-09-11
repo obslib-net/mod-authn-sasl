@@ -41,21 +41,34 @@
 /* Forward declaration of the module struct. */
 module AP_MODULE_DECLARE_DATA authn_sasl_module;
 
+/* Valid strings for AuthSaslPwcheckMethod */
+#define NUM_PWCHECK_METHODS 3
+static const char *pwcheck_methods[NUM_PWCHECK_METHODS] = {
+	"saslauthd", "auxprop", "sasldb"
+};
+
+/* Default pwcheck_method for use with libsasl. */
+static const char *default_pwcheck_method = "saslauthd";
+
+/* Default auxprop_plugin for use with libsasl. */
+static const char *default_auxprop_plugin = "sasldb";
+
 /* Default service name for use with libsasl. */
-static char *default_service_name = "http";
+static const char *default_service_name = "http";
 
 /* The per-directory module config. */
 typedef struct authn_sasl_cfg_t
 {
-	char *pwcheck_method;
-	char *service;
-	char *realm;
+	const char *pwcheck_method;
+	const char *sasldb_path;
+	const char *service;
+	const char *realm;
 } authn_sasl_cfg;
 
 
 /* authn_sasl_create_dir_config -
  * Create a default per-directory configuration. Set the default
- * service name and no "pwcheck_method" so libsasl2 uses it's own.
+ * service name and pwcheck_method.
  */
 static void *
 authn_sasl_create_dir_config(apr_pool_t *p, char *dirspec)
@@ -63,6 +76,7 @@ authn_sasl_create_dir_config(apr_pool_t *p, char *dirspec)
 	authn_sasl_cfg *cfg = (authn_sasl_cfg *) apr_pcalloc(p, sizeof(authn_sasl_cfg));
 
 	cfg->service = default_service_name;
+	cfg->pwcheck_method = default_pwcheck_method;
 
 	return (void *) cfg;
 }
@@ -75,19 +89,33 @@ static const char *
 set_pwcheck_method(cmd_parms *cmd, void *mconfig, const char *arg1, const char *arg2)
 {
 	authn_sasl_cfg *cfg = (authn_sasl_cfg *) mconfig;
+	const char *method_1 = NULL, *method_2 = NULL;
+	int i;
 
-	if (apr_strnatcmp(arg1, "auxprop") != 0 && apr_strnatcmp(arg1, "saslauthd") != 0) {
-		return apr_pstrcat(cmd->pool, "Invalid SASL pwcheck method string: ", arg1, NULL);
+	for (i = 0; i < NUM_PWCHECK_METHODS; ++i) {
+		if (apr_strnatcmp(arg1, pwcheck_methods[i]) == 0)
+			method_1 = pwcheck_methods[i];
+		if (arg2 && apr_strnatcmp(arg2, pwcheck_methods[i]) == 0)
+			method_2 = pwcheck_methods[i];
 	}
 
-	cfg->pwcheck_method = apr_pstrdup(cmd->pool, arg1);
+	if (method_1 == NULL)
+		return apr_pstrcat(cmd->pool, "Invalid SASL pwcheck method string: ", arg1, NULL);
 
-	if (arg2) {
-		if (apr_strnatcmp(arg2, arg1) == 0 ||
-		    (apr_strnatcmp(arg2, "auxprop") != 0 && apr_strnatcmp(arg2, "saslauthd") != 0)) {
+	/* Convert "sasldb" to "auxprop" as expected by libsasl2 */
+	if (method_1 == pwcheck_methods[2])
+		method_1 = pwcheck_methods[1];
+	if (method_2 == pwcheck_methods[2])
+		method_2 = pwcheck_methods[1];
+
+	if (arg2 == NULL) {
+		cfg->pwcheck_method = method_1;
+	}
+	else {
+		if (method_2 == NULL || method_1 == method_2) {
 			return apr_pstrcat(cmd->pool, "Invalid SASL pwcheck method string: ", arg2, NULL);
 		}
-		cfg->pwcheck_method = apr_pstrcat(cmd->pool, arg1, " ", arg2, NULL);
+		cfg->pwcheck_method = apr_pstrcat(cmd->pool, method_1, " ", method_2, NULL);
 	}
 
 	return NULL;
@@ -122,25 +150,41 @@ set_realm(cmd_parms *cmd, void *mconfig, const char *arg1)
 }
 
 
+/* set_sasldb_path -
+ * Store the path to the sasldb file into the config.
+ */
+static const char *
+set_sasldb_path(cmd_parms *cmd, void *mconfig, const char *arg1)
+{
+	authn_sasl_cfg *cfg = (authn_sasl_cfg *) mconfig;
+
+	cfg->sasldb_path = apr_pstrdup(cmd->pool, arg1);
+
+	return NULL;
+}
+
+
 /* The config directives introduces by this module. */
 static const command_rec authn_sasl_cmds[] = {
 	AP_INIT_TAKE12("AuthSaslPwcheckMethod", set_pwcheck_method, NULL, OR_AUTHCFG,
 	               "Set this to override libsasl's default 'pwcheck_method' used for "
-	               "authentication. Valid values are 'auxprop' and 'saslauthd'."),
+	               "authentication. Valid values are 'sasldb' and 'saslauthd'."),
 	AP_INIT_TAKE1("AuthSaslServiceName", set_service, NULL, OR_AUTHCFG,
 	              "Set the service name to be used by libsasl during user authentication"),
 	AP_INIT_TAKE1("AuthSaslAppname", set_service, NULL, OR_AUTHCFG,
 	              "(DEPRECATED) Same semantics as AuthSaslServiceName, use that instead"),
 	AP_INIT_TAKE1("AuthSaslRealm", set_realm, NULL, OR_AUTHCFG,
 	              "Set the user realm to be used by libsasl during user authentication"),
+	AP_INIT_TAKE1("AuthSaslDbPath", set_sasldb_path, NULL, OR_AUTHCFG,
+	              "Set the path to the sasldb file to use with pwcheck_method sasldb"),
 	{ NULL }
 };
 
 
 /* authn_sasl_cb_getopt -
  * Callback function libsasl2 uses to get option values.
- * The value for option "pwcheck_method" is set if it was
- * user defined via config directive "AuthSaslPwcheckMethod"
+ * The value for option "pwcheck_method", "sasldb_path" and
+ * "auxprop_plugin" are set here if requested by libsasl
  */
 static int
 authn_sasl_cb_getopt(void *mconfig, const char *pname, const char *opt, const char **res, unsigned *len)
@@ -149,6 +193,14 @@ authn_sasl_cb_getopt(void *mconfig, const char *pname, const char *opt, const ch
 
 	if (cfg->pwcheck_method && apr_strnatcmp(opt, "pwcheck_method") == 0) {
 		*res = cfg->pwcheck_method;
+		return SASL_OK;
+	}
+	else if (cfg->sasldb_path && apr_strnatcmp(opt, "sasldb_path") == 0) {
+		*res = cfg->sasldb_path;
+		return SASL_OK;
+	}
+	else if (apr_strnatcmp(opt, "auxprop_plugin") == 0) {
+		*res = default_auxprop_plugin;
 		return SASL_OK;
 	}
 

@@ -81,6 +81,7 @@
 	<ul id="toc">
 		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslpwcheckmethod">AuthSaslPwcheckMethod</a></li>
 		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslservicename">AuthSaslServiceName</a></li>
+		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsasldbpath">AuthSaslDbPath</a></li>
 		<li><img alt="arrow down" src="images/down.png" /> <a href="#authsaslrealm">AuthSaslRealm</a></li>
 	</ul>
 	<h3>Example Configurations</h3>
@@ -128,27 +129,30 @@
 		<td>mod_authn_sasl</td>
 	</tr></table>
 	<p>
-		The <code class="directive">AuthSaslPwcheckMethod</code> directive sets the pwcheck_method used by libsasl2 for authentication.
-		The module supports the two methods <var>saslauthd</var> and <var>auxprop</var>. If both of them are given as parameters
-		the second one is used if the user could not be authenticated by the first one.
+		The <code class="directive">AuthSaslPwcheckMethod</code> directive sets the password check method used by libsasl2 for authentication.
+		The module supports the two methods <var>saslauthd</var> and <var>sasldb</var>. If both of them are given as parameters
+		the second one is used if the user could not be authenticated by the first one. The <var>saslauthd</var> can be configured to
+		check the password with a variety of mechanisms. Please see the documentation that comes with it for more information.
 	</p>
 	<p>For example:</p>
 	<div class="example"><p><code>
-		AuthSaslPwcheckMethod saslauthd auxprop
+		AuthSaslPwcheckMethod sasldb saslauthd
 	</code></p></div>
 	<p>
-		will first try to authenticate using the <var>saslauthd</var> method and will try <var>auxprop</var> if the user could
-		not be authenticated using <var>saslauthd</var>. Generally using <var>auxprop</var> boils down to users being authenticated
+		will first try to authenticate using the <var>sasldb</var> method and will try <var>saslauthd</var> if the user could
+		not be authenticated using <var>sasldb</var>. Generally using <var>sasldb</var> boils down to users being authenticated
 		using the SASL database whereas <var>saslauthd</var> defers authentication to the SASL authentication daemon,
-		which also ships with the libsasl2 distribution. The saslauth daemon has a number of modules of its own, which allow it to
-		do verification of passwords in a variety of ways, including PAM, LDAP, against a Kerberos database, and so on. Since saslauthd
-		runs with superuser privileges, this is how you would, for example, want to authenticate users against the data contained
-		in /etc/shadow. See the documentation that comes with libsasl2 for more information about the methods
-		(<a href="http://mod-authn-sasl.sourceforge.net/sasl/index.html">local copy</a>).
+		which also ships with the libsasl2 distribution. The saslauth daemon supports a number of mechanisms of its own, which
+		allow it to do verification of passwords in a variety of ways, including PAM, LDAP, Kerberos, to name a few. One of the
+		mechanisms actually is <var>sasldb</var>, it's also offered here directly (really through the <var>auxprop</var> method,
+		which is an alias for <var>sasldb</var> here) because it's relatively popular and can be used without running another daemon.
+		Since saslauthd runs with superuser privileges, this is how you would, for example, want to authenticate users against
+		the data contained in /etc/shadow or any mechanism the requires elevated privileges. See the documentation that comes
+		with libsasl2 for more information about the methods (<a href="sasl/index.html">local copy</a>).
 	</p>
 	<p>
-		If no <code class="directive">AuthSaslPwcheckMethod</code> directive is given, the authentication defaults to what
-		libsasl2 defaults to. At the time of writing this is the <var>auxprop</var> method.
+		If no <code class="directive">AuthSaslPwcheckMethod</code> directive is given, the authentication defaults to the
+		<var>saslauthd</var> method.
 	</p>
 </div>
 
@@ -210,6 +214,51 @@
 </div>
 <div class="directive-section">
 	<h2>
+		<a name="AuthSaslDbPath" id="AuthSaslDbPath">AuthSaslDbPath</a>
+		<a name="authsasldbpath" id="authsasldbpath">Directive</a>
+	</h2>
+	<table class="directive"><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Description">Description:</a></th>
+		<td>Sets the path to the sasldb file used by libsasl2 for user authentication.</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Syntax">Syntax:</a></th>
+		<td><code>AuthSaslDbPath <var>path</var></code></td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Context">Context:</a></th>
+		<td>directory, .htaccess</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Override">Override:</a></th>
+		<td>AuthConfig</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Status">Status:</a></th>
+		<td>Extension</td>
+	</tr><tr>
+		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Module">Module:</a></th>
+		<td>mod_authn_sasl</td>
+	</tr></table>
+	<p>
+		The <code class="directive">AuthSaslDbPath</code> directive sets the path to the sasldb file used by libsasl2 during user authentication.
+		It is only needed if <code class="directive">AuthSaslPwcheckMethod</code> is set to <var>sasldb</var> and you don't want to or can't 
+		use the systemwide database in <var>/etc/sasldb2</var>. It's also good if you want to have separate databases for different web services.
+		Keep in mind that the webserver needs to be able to access the file, so you need to give the httpd process read rights on the file. This
+		potentially allows any script run by the webserver to read the file contents as well. So, it's a rather unsafe place to keep your most
+		secret passwords. Using <code class="directive">AuthSaslPwcheckMethod</code> with <var>saslauthd</var> and the sasldb method there can
+		effectively prevent this direct access.
+	</p>
+	<p>For example:</p>
+	<div class="example"><p><code>
+		AuthSaslDbPath /var/www/sites/cms/userdb
+	</code></p></div>
+	<p>will use the file <var>/var/www/sites/cms/userdb</var> as a sasl database to look up users and passwords during authenticaton.</p>
+	<p>If no <code class="directive">AuthSaslDbPath</code> directive is given, the default path <var>/etc/sasldb2</var> is used.</p>
+</div>
+
+
+<div class="top">
+	<a href="#page-header"><img alt="top" src="images/up.png" /></a>
+</div>
+<div class="directive-section">
+	<h2>
 		<a name="ExampleConfiguration" id="ExampleConfiguration">Example Configuration</a>
 		<a name="example_htaccess" id="example_htaccess">.htaccess</a>
 	</h2>
@@ -235,7 +284,7 @@
 
 <div id="footer">
 	<p class="apache">
-		Copyright 2008 Heiko Hund.<br />
+		Copyright 2009 Heiko Hund.<br />
 		Licensed under the <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>.
 	</p>
 	<p class="menu">
