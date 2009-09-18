@@ -1,3 +1,13 @@
+mod_authn_sasl-1.1  Heiko Hund  <heikoh@users.sf.net>
+
+	* doc/index.html: restored section for 'AuthSaslRealm', documented
+	  changes in AuthSaslPwcheckMethod, replaced AuthSaslAppName with
+	  AuthSaslServiceName
+	* mod_authn_sasl.c: added AuthSaslServiceName directive in favor of
+	  AuthSaslAppName, made auth with auxprop/sasldb work introducing
+	  AuthSaslDBPath directive, removed support for other auxprop
+	  plugins than sasldb, added libsasl log callback function
+
 mod_authn_sasl-1.0.2  Heiko Hund  <heikoh@users.sf.net>
 
 	* m4/apache.m4: rewrote httpd version matching code, renamed
