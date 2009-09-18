@@ -201,6 +201,44 @@ authn_sasl_cb_getopt(void *mconfig, const char *pname, const char *opt, const ch
 }
 
 
+/* authn_sasl_cb_log -
+ * Callback function libsasl2 uses to send log lines
+ * which are passed to the httpd log function here
+ */
+static int
+authn_sasl_cb_log(void *req, int level, const char *message)
+{
+	request_rec *r = req;
+
+	switch (level)
+	{
+	case SASL_LOG_NONE:
+	case SASL_LOG_PASS:
+		break; /* always ignore */
+
+	case SASL_LOG_ERR:
+	case SASL_LOG_FAIL:
+		ap_log_rerror(APLOG_MARK, APLOG_ERR, 0, r, "%s", message);
+		break;
+
+	case SASL_LOG_WARN:
+		ap_log_rerror(APLOG_MARK, APLOG_WARNING, 0, r, "%s", message);
+		break;
+
+	case SASL_LOG_NOTE:
+		ap_log_rerror(APLOG_MARK, APLOG_NOTICE, 0, r, "%s", message);
+		break;
+
+	case SASL_LOG_DEBUG:
+	case SASL_LOG_TRACE:
+		ap_log_rerror(APLOG_MARK, APLOG_DEBUG, 0, r, "%s", message);
+		break;
+	}
+
+	return SASL_OK;
+}
+
+
 /* check_password -
  * Authentication backend provider callback function used by
  * mod_auth_basic to verify credentials. Uses functions from
@@ -216,6 +254,7 @@ check_password(request_rec *r, const char *user, const char *pass)
 
 	sasl_callback_t const cb[] = {
 		{ SASL_CB_GETOPT, authn_sasl_cb_getopt, (void *) cfg },
+		{ SASL_CB_LOG, authn_sasl_cb_log, (void *) r },
 		{ SASL_CB_LIST_END, NULL, NULL }
 	};
 
