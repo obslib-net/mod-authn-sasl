@@ -165,7 +165,7 @@ AC_DEFUN([AP_HTTPD_VERSION],
 [
 	AC_REQUIRE([AP_PROG_APXS])
 	ap_httpd="`$APXS -q SBINDIR`/`$APXS -q TARGET`"
-	ap_httpd_version="`$ap_httpd -v | grep 'version' | sed -e 's!.*/\([[[:digit:].]]*\).*$!\1!'`"
+	ap_httpd_version="`$ap_httpd -v | grep 'version' | sed -e 's![[^/]]*/\([[[:digit:].]]*\).*$!\1!'`"
 
 	if test "x$1" != "x"
 	then
