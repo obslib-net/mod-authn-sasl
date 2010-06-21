@@ -285,13 +285,13 @@ static void
 authn_sasl_child_init(apr_pool_t *p, server_rec *s)
 {
 	sasl_server_init(NULL, NULL);
-	apr_pool_cleanup_register(p, s, NULL, authn_sasl_child_exit);
+	apr_pool_cleanup_register(p, s, apr_pool_cleanup_null, authn_sasl_child_exit);
 }
 
 
 /* authn_sasl_register_hooks -
  * Registers an auth provider to be used with
- * mod_auth_basic and a iit function to init sasl.
+ * mod_auth_basic and an init function to init sasl.
  */
 static void
 authn_sasl_register_hooks(apr_pool_t *p)
