@@ -1,7 +1,7 @@
 ACLOCAL_AMFLAGS = -I m4
 
 SUBDIRS = doc
-EXTRA_DIST = LICENSE
+EXTRA_DIST = LICENSE Changelog
 
 moduledir = @AP_MOD_DIR@
 module_LTLIBRARIES = mod_authn_sasl.la
