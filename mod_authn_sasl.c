@@ -1,5 +1,5 @@
 /*
- * Copyright 2009  Heiko Hund <heikoh@users.sf.net>
+ * Copyright 2011  Heiko Hund <heikoh@users.sf.net>
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,6 +32,7 @@
 #include "http_protocol.h"
 #include "http_request.h"
 #include "apr_strings.h"
+#include "apr_tables.h"
 
 #include "mod_auth.h"
 
@@ -61,7 +62,7 @@ typedef struct {
 	const char *pwcheck_method;
 	const char *sasldb_path;
 	const char *service;
-	const char *realm;
+	apr_array_header_t *realms;
 } authn_sasl_cfg_t;
 
 
@@ -134,13 +135,16 @@ set_service(cmd_parms *cmd, void *mconfig, const char *arg1)
 
 
 /* set_realm -
- * Store the user defined user realm into the config.
+ * Store the allowed user realms into the config.
  */
 static const char *
-set_realm(cmd_parms *cmd, void *mconfig, const char *arg1)
+set_realm(cmd_parms *cmd, void *mconfig, const char *arg)
 {
 	authn_sasl_cfg_t *cfg = mconfig;
-	cfg->realm = apr_pstrdup(cmd->pool, arg1);
+	if (cfg->realms == NULL) {
+		cfg->realms = apr_array_make(cmd->pool, 1, sizeof(const char*)); 
+	}
+	*(const char**) apr_array_push(cfg->realms) = apr_pstrdup(cmd->pool, arg);
 	return NULL;
 }
 
@@ -166,8 +170,8 @@ static const command_rec authn_sasl_cmds[] = {
 	              "Set the service name to be used by libsasl during user authentication"),
 	AP_INIT_TAKE1("AuthSaslAppname", set_service, NULL, OR_AUTHCFG,
 	              "(DEPRECATED) Same semantics as AuthSaslServiceName, use that instead"),
-	AP_INIT_TAKE1("AuthSaslRealm", set_realm, NULL, OR_AUTHCFG,
-	              "Set the user realm to be used by libsasl during user authentication"),
+	AP_INIT_ITERATE("AuthSaslRealm", set_realm, NULL, OR_AUTHCFG,
+	                "Set the allowed user realms used by libsasl during user authentication"),
 	AP_INIT_TAKE1("AuthSaslDbPath", set_sasldb_path, NULL, OR_AUTHCFG,
 	              "Set the path to the sasldb file to use with pwcheck_method sasldb"),
 	{ NULL, { NULL }, NULL, 0, 0, NULL }
@@ -258,7 +262,32 @@ check_password(request_rec *r, const char *user, const char *pass)
 		{ SASL_CB_LIST_END, NULL, NULL }
 	};
 
-	if (sasl_server_new(cfg->service, NULL, cfg->realm, NULL, NULL, cb, 0, &sasl_conn) != SASL_OK ||
+	const char *default_realm = NULL;
+
+	if (cfg->realms) {
+		const char *user_at = strchr(user, '@');
+
+		if (user_at) {
+			int i, match = 0;
+			const char *user_realm = user_at + 1;
+
+			for (i = 0; i < cfg->realms->nelts; ++i) {
+				const char *realm = ((const char**) cfg->realms->elts)[i];
+				if (strcmp(user_realm, realm) == 0) {
+					match = 1;
+					break;
+				}
+			}
+			if (!match) {
+				return AUTH_DENIED;
+			}
+		}
+		else {
+			default_realm = ((const char**) cfg->realms->elts)[0];
+		}
+	}
+
+	if (sasl_server_new(cfg->service, NULL, default_realm, NULL, NULL, cb, 0, &sasl_conn) != SASL_OK ||
 	    sasl_checkpass(sasl_conn, user, strlen(user), pass, strlen(pass)) != SASL_OK) {
 		ap_log_rerror(APLOG_MARK, APLOG_ERR, 0, r, "%s", sasl_errdetail(sasl_conn));
 		result = AUTH_DENIED;

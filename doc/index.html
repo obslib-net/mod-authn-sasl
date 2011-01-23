@@ -264,10 +264,10 @@
 	</h2>
 	<table class="directive"><tr>
 		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Description">Description:</a></th>
-		<td>Sets the user realm used by libsasl2 during authentication.</td>
+		<td>Sets the user realm(s) that may be used by libsasl2 during authentication.</td>
 	</tr><tr>
 		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Syntax">Syntax:</a></th>
-		<td><code>AuthSaslRealm <var>realm</var></code></td>
+		<td><code>AuthSaslRealm <var>realm</var> [ <var>realm</var> ] ...</code></td>
 	</tr><tr>
 		<th><a href="http://httpd.apache.org/docs/2.2/mod/directive-dict.html#Context">Context:</a></th>
 		<td>directory, .htaccess</td>
@@ -282,16 +282,19 @@
 		<td>mod_authn_sasl</td>
 	</tr></table>
 	<p>
-		The <code class="directive">AuthSaslRealm</code> directive sets the user realm to be used by libsasl2 during authentication.
+		The <code class="directive">AuthSaslRealm</code> directive sets the user realm(s) that may be used by libsasl2 during authentication.
 		The Cyrus SASL library supports the concept of realms. A realm is an abstract set of users and certain mechanisms authenticate
-		users in a certain realm. Use this directive if you need to use a realm to be able to authenticate users.
+		users in a certain realm. Users can log in with a username in the format <code>user@realm</code> to specify what realm they are in.
+		Use this directive if you need to limit the set of allowed realms users can specify. The first realm in the list is the default realm
+		that will be used for all users that log in without specifying a realm part in the user name.
 	</p>
 	<p>For example:</p>
 	<div class="example"><p><code>
-		AuthSaslRealm mit.edu
+		AuthSaslRealm acme.edu cs.acme.edu
 	</code></p></div>
 	<p>
-		will use the realm <var>mit.edu</var> a user must be a member of to be able to authenticate successfully.
+		will require users to be member in the realm <var>acme.edu</var> or <var>cs.acme.edu</var> to be able to authenticate successfully.
+		It will use the realm <var>acme.edu</var> for users who do not explicitly specify a realm in the login user name.
 	</p>
 </div>
 
@@ -326,7 +329,7 @@
 
 <div id="footer">
 	<p class="apache">
-		Copyright 2009 Heiko Hund.<br />
+		Copyright 2011 Heiko Hund.<br />
 		Licensed under the <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache License, Version 2.0</a>.
 	</p>
 	<p class="menu">
