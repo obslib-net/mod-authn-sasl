@@ -1,3 +1,13 @@
+mod_authn_sasl-1.2  Heiko Hund  <heikoh@users.sf.net>
+
+	* m4/apache.m4: fix httpd version regex to match vendor extended
+	  version strings
+	* Makefile.am: add Changelog to tarball
+	* doc/index.html: let configure update the module version
+	* mod_authn_sasl.c: fix segfault in cleanup code, closes ID: 3015155
+	* mod_authn_sasl.c: make AuthSaslRealm a multi-value directive,
+	  if the username contains a realm it must now match one of these 
+
 mod_authn_sasl-1.1  Heiko Hund  <heikoh@users.sf.net>
 
 	* doc/index.html: restored section for 'AuthSaslRealm', documented
